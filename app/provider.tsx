@@ -17,21 +17,24 @@ const Provider = ({
     children :React.ReactNode;
 }>) => {
 
-    const user = useUser();
+    const { user, isLoaded, isSignedIn } = useUser();
     // const [userDetail, setUserDetail] = useState<UsersDetail | undefined>();
     const [userDetail, setUserDetail] = useState<any>();
 
     useEffect(() => {
-        if(user){
+        if (isLoaded && isSignedIn && user && !userDetail) {
             createNewUser();
         }
-        // user && createNewUser();
-    }, [user])
+    }, [user, isLoaded, isSignedIn, userDetail])
 
     const createNewUser = async () => {
-        const result = await axios.post('/api/users');
-        setUserDetail(result.data);
-        console.log("user", userDetail);
+        try {
+            const result = await axios.post('/api/users');
+            setUserDetail(result.data);
+            console.log("User details set:", result.data);
+        } catch (error) {
+            console.error("Error creating/fetching user:", error);
+        }
     }
 
     return (
